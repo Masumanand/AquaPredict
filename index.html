@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaPredict — AI Digital Twin for Water Quality</title>
+    <meta name="description" content="AI-powered Digital Twin water quality prediction platform with 14 intelligent modules for risk assessment, health prediction, and environmental monitoring.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    
+    <!-- Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- App CSS -->
+    <link rel="stylesheet" href="index.css?v=2.0">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <svg viewBox="0 0 48 48" width="64" height="64">
+                    <defs>
+                        <linearGradient id="drop-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00d4ff"/>
+                            <stop offset="100%" style="stop-color:#0066ff"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M24 4 C24 4 8 22 8 30 C8 38.837 15.163 44 24 44 C32.837 44 40 38.837 40 30 C40 22 24 4 24 4Z" fill="url(#drop-grad)" opacity="0.9"/>
+                    <path d="M20 28 Q24 20 28 28 Q24 36 20 28Z" fill="rgba(255,255,255,0.3)"/>
+                </svg>
+            </div>
+            <h2 class="loading-title">AquaPredict</h2>
+            <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+            <p class="loading-text">Initializing prediction engines...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen" style="display:none;">
+        <!-- Animated background orbs -->
+        <div class="login-orb login-orb-1"></div>
+        <div class="login-orb login-orb-2"></div>
+        <div class="login-orb login-orb-3"></div>
+
+        <!-- Left Panel: Branding -->
+        <div class="login-left">
+            <div class="login-brand">
+                <div class="login-logo-wrap">
+                    <svg viewBox="0 0 48 48" width="52" height="52">
+                        <defs>
+                            <linearGradient id="login-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00d4ff"/>
+                                <stop offset="100%" style="stop-color:#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M24 4 C24 4 8 22 8 30 C8 38.837 15.163 44 24 44 C32.837 44 40 38.837 40 30 C40 22 24 4 24 4Z" fill="url(#login-grad)" opacity="0.9"/>
+                        <path d="M20 28 Q24 20 28 28 Q24 36 20 28Z" fill="rgba(255,255,255,0.3)"/>
+                    </svg>
+                    <span class="login-brand-name">AquaPredict</span>
+                </div>
+                <h1 class="login-headline">AI-Powered Water<br>Quality Intelligence</h1>
+                <p class="login-subtext">Real-time digital twin monitoring, predictive analytics, and anomaly detection across all water sources.</p>
+
+                <div class="login-features">
+                    <div class="login-feature">
+                        <span class="login-feature-icon">🧠</span>
+                        <div>
+                            <div class="login-feature-title">14 AI Modules</div>
+                            <div class="login-feature-desc">ML-powered predictions & insights</div>
+                        </div>
+                    </div>
+                    <div class="login-feature">
+                        <span class="login-feature-icon">📡</span>
+                        <div>
+                            <div class="login-feature-title">Live IoT Monitoring</div>
+                            <div class="login-feature-desc">Real-time sensor data streaming</div>
+                        </div>
+                    </div>
+                    <div class="login-feature">
+                        <span class="login-feature-icon">🛡️</span>
+                        <div>
+                            <div class="login-feature-title">Master Admin Access</div>
+                            <div class="login-feature-desc">Full system control & authority</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Login Form -->
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-card-top">
+                    <div class="login-badge">🔐 Secure Access Portal</div>
+                    <h2 class="login-title">Welcome Back, Admin</h2>
+                    <p class="login-subtitle">Your credentials are pre-filled for convenience.</p>
+                </div>
+
+                <form id="login-form" autocomplete="off">
+                    <div class="login-form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="login-input-wrap">
+                            <span class="login-input-icon">✉️</span>
+                            <input type="email" id="login-email" value="admin@aquapredict.com" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="login-form-group">
+                        <label for="login-password">Password</label>
+                        <div class="login-input-wrap">
+                            <span class="login-input-icon">🔑</span>
+                            <input type="password" id="login-password" value="aquapredict456" required autocomplete="current-password">
+                            <button type="button" class="login-eye-btn" id="login-eye-btn" onclick="toggleLoginPassword()" title="Show/Hide password">👁</button>
+                        </div>
+                    </div>
+
+                    <div id="login-error" class="login-error" style="display:none;">
+                        <span>⚠️</span> Incorrect email or password. Please try again.
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btn-login">
+                        <span id="btn-login-text">SECURE LOGIN</span>
+                        <span id="btn-login-spinner" class="login-spinner" style="display:none;"></span>
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="app-container" style="display:none;">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 48 48" width="36" height="36">
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00d4ff"/>
+                                <stop offset="100%" style="stop-color:#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M24 4 C24 4 8 22 8 30 C8 38.837 15.163 44 24 44 C32.837 44 40 38.837 40 30 C40 22 24 4 24 4Z" fill="url(#logo-grad)" opacity="0.9"/>
+                        <path d="M20 28 Q24 20 28 28 Q24 36 20 28Z" fill="rgba(255,255,255,0.3)"/>
+                    </svg>
+                    <div class="logo-text">
+                        <span class="logo-name">AquaPredict</span>
+                        <span class="logo-tag">Digital Twin • AI Water Intelligence</span>
+                    </div>
+                </div>
+                <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle sidebar">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">Overview</span>
+                    <a href="#dashboard" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Predictions</span>
+                    <a href="#short-term-risk" class="nav-item" data-page="short-term-risk" id="nav-short-term-risk">
+                        <span class="nav-icon">🔮</span>
+                        <span class="nav-label">Short-Term Risk</span>
+                        <span class="nav-badge badge-warning" id="badge-str" style="display:none">!</span>
+                    </a>
+                    <a href="#health-risk" class="nav-item" data-page="health-risk" id="nav-health-risk">
+                        <span class="nav-icon">🏥</span>
+                        <span class="nav-label">Health Risk</span>
+                    </a>
+                    <a href="#source-degradation" class="nav-item" data-page="source-degradation" id="nav-source-degradation">
+                        <span class="nav-icon">🌱</span>
+                        <span class="nav-label">Source Degradation</span>
+                    </a>
+                    <a href="#pollution-detection" class="nav-item" data-page="pollution-detection" id="nav-pollution-detection">
+                        <span class="nav-icon">🏭</span>
+                        <span class="nav-label">Pollution Source</span>
+                    </a>
+                    <a href="#weather-impact" class="nav-item" data-page="weather-impact" id="nav-weather-impact">
+                        <span class="nav-icon">🌧️</span>
+                        <span class="nav-label">Weather Impact</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Analytics</span>
+                    <a href="#community-health" class="nav-item" data-page="community-health" id="nav-community-health">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-label">Community Health</span>
+                    </a>
+                    <a href="#usage-stress" class="nav-item" data-page="usage-stress" id="nav-usage-stress">
+                        <span class="nav-icon">💧</span>
+                        <span class="nav-label">Usage & Stress</span>
+                    </a>
+                    <a href="#parameter-forecast" class="nav-item" data-page="parameter-forecast" id="nav-parameter-forecast">
+                        <span class="nav-icon">🧪</span>
+                        <span class="nav-label">Parameter Forecast</span>
+                    </a>
+                    <a href="#historical" class="nav-item" data-page="historical" id="nav-historical">
+                        <span class="nav-icon">📉</span>
+                        <span class="nav-label">Historical Analysis</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Intelligence</span>
+                    <a href="#ai-insights" class="nav-item" data-page="ai-insights" id="nav-ai-insights">
+                        <span class="nav-icon">🧠</span>
+                        <span class="nav-label">AI Insights</span>
+                        <span class="nav-badge badge-warning" id="badge-insights" style="display:none">NEW</span>
+                    </a>
+                    <a href="#alert-center" class="nav-item" data-page="alert-center" id="nav-alert-center">
+                        <span class="nav-icon">📱</span>
+                        <span class="nav-label">Alert Center</span>
+                        <span class="nav-badge badge-danger" id="badge-alerts" style="display:none">0</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Alerts & Maps</span>
+                    <a href="#anomaly-detection" class="nav-item" data-page="anomaly-detection" id="nav-anomaly-detection">
+                        <span class="nav-icon">🚨</span>
+                        <span class="nav-label">Anomaly Detection</span>
+                        <span class="nav-badge badge-danger" id="badge-anomaly" style="display:none">0</span>
+                    </a>
+                    <a href="#geo-risk" class="nav-item" data-page="geo-risk" id="nav-geo-risk">
+                        <span class="nav-icon">📍</span>
+                        <span class="nav-label">Geo Risk Map</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">System</span>
+                    <a href="#iot-sensor-network" class="nav-item" data-page="iot-sensor-network" id="nav-iot-sensor-network">
+                        <span class="nav-icon">📡</span>
+                        <span class="nav-label">IoT Sensor Network</span>
+                        <span class="nav-badge badge-live" style="background:rgba(0,212,255,0.15);color:#00d4ff;font-size:0.6rem;padding:1px 5px;border-radius:4px;">LIVE</span>
+                    </a>
+                    <a href="#admin-panel" class="nav-item" data-page="admin-panel" id="nav-admin-panel">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-label">Admin Panel</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">Live Monitoring</span>
+                </div>
+                <div id="sidebar-clock" class="sidebar-clock"></div>
+                <button class="sidebar-logout-btn" onclick="handleLogout()" title="Logout">
+                    <span>⏻</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menu">☰</button>
+                    <h1 id="page-title" class="page-title">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-status">
+                        <span class="status-dot status-online"></span>
+                        <span id="system-status">All Systems Operational</span>
+                    </div>
+                    <div id="alert-count-display" class="alert-counter" style="display:none">
+                        <span class="alert-icon">🔔</span>
+                        <span id="alert-count" class="alert-num">0</span>
+                    </div>
+                    <div id="topbar-clock" class="topbar-clock"></div>
+                    <div class="topbar-admin">
+                        <span class="topbar-admin-avatar">👤</span>
+                        <div class="topbar-admin-info">
+                            <span class="topbar-admin-name">Master Admin</span>
+                            <span class="topbar-admin-role">administrator</span>
+                        </div>
+                        <button id="logout-btn" class="btn-logout" onclick="handleLogout()" title="Logout">⏻</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Container -->
+            <div id="page-container" class="page-container">
+                <!-- Dashboard Page -->
+                <section id="page-dashboard" class="page active">
+                    <div class="dashboard-grid">
+                        <!-- KPI Row -->
+                        <div class="kpi-row">
+                            <div class="kpi-card kpi-water" id="kpi-overall">
+                                <div class="kpi-icon">💧</div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Water Quality Index</span>
+                                    <span class="kpi-value" id="kpi-wqi">--</span>
+                                </div>
+                                <div class="kpi-trend" id="kpi-wqi-trend">--</div>
+                            </div>
+                            <div class="kpi-card kpi-health" id="kpi-health">
+                                <div class="kpi-icon">🏥</div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Health Risk Level</span>
+                                    <span class="kpi-value" id="kpi-health-val">--</span>
+                                </div>
+                                <div class="kpi-trend" id="kpi-health-trend">--</div>
+                            </div>
+                            <div class="kpi-card kpi-anomaly" id="kpi-anomalies">
+                                <div class="kpi-icon">🚨</div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Active Anomalies</span>
+                                    <span class="kpi-value" id="kpi-anomaly-val">--</span>
+                                </div>
+                                <div class="kpi-trend" id="kpi-anomaly-trend">--</div>
+                            </div>
+                            <div class="kpi-card kpi-sources" id="kpi-src">
+                                <div class="kpi-icon">📍</div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Sources Monitored</span>
+                                    <span class="kpi-value" id="kpi-sources-val">--</span>
+                                </div>
+                                <div class="kpi-trend" id="kpi-sources-trend">--</div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="dashboard-charts">
+                            <div class="card card-lg">
+                                <div class="card-header">
+                                    <h3>Real-Time Water Parameters</h3>
+                                    <span class="card-badge badge-live">LIVE</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="dashboard-realtime-chart"></canvas>
+                                </div>
+                            </div>
+                            <div class="card card-sm">
+                                <div class="card-header">
+                                    <h3>Risk Distribution</h3>
+                                </div>
+                                <div class="chart-container chart-container-sm">
+                                    <canvas id="dashboard-risk-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Second Row -->
+                        <div class="dashboard-bottom">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Parameter Status</h3>
+                                </div>
+                                <div id="param-status-grid" class="param-status-grid">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Recent Alerts</h3>
+                                    <span class="card-badge badge-count" id="alert-list-count">0</span>
+                                </div>
+                                <div id="recent-alerts" class="alert-list">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Prediction Summary</h3>
+                                </div>
+                                <div id="prediction-summary" class="prediction-summary">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module Pages (populated by JS) -->
+                <section id="page-short-term-risk" class="page"></section>
+                <section id="page-health-risk" class="page"></section>
+                <section id="page-source-degradation" class="page"></section>
+                <section id="page-pollution-detection" class="page"></section>
+                <section id="page-weather-impact" class="page"></section>
+                <section id="page-community-health" class="page"></section>
+                <section id="page-usage-stress" class="page"></section>
+                <section id="page-parameter-forecast" class="page"></section>
+                <section id="page-anomaly-detection" class="page"></section>
+                <section id="page-geo-risk" class="page"></section>
+                <section id="page-ai-insights" class="page"></section>
+                <section id="page-alert-center" class="page"></section>
+                <section id="page-historical" class="page"></section>
+                <section id="page-admin-panel" class="page"></section>
+                <section id="page-iot-sensor-network" class="page"></section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Global utility functions -->
+    <script>
+        function toggleLoginPassword() {
+            const inp = document.getElementById('login-password');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleLogout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+            localStorage.removeItem('aquapredict_token');
+            // Hide dashboard, stop updates
+            document.getElementById('app').style.display = 'none';
+            // Reset and show login screen
+            const loginScreen = document.getElementById('login-screen');
+            loginScreen.style.display = 'flex';
+            // Clear error & reset button
+            document.getElementById('login-error').style.display = 'none';
+            const btnText = document.getElementById('btn-login-text');
+            const btnSpinner = document.getElementById('btn-login-spinner');
+            const btnLogin = document.getElementById('btn-login');
+            if (btnText) btnText.textContent = 'SECURE LOGIN';
+            if (btnSpinner) btnSpinner.style.display = 'none';
+            if (btnLogin) btnLogin.disabled = false;
+        }
+    </script>
+    <!-- Scripts -->
+    <script src="js/data-engine.js?v=2.0"></script>
+    <script src="js/prediction-engine.js?v=2.0"></script>
+    <script src="js/modules/short-term-risk.js?v=2.0"></script>
+    <script src="js/modules/health-risk.js?v=2.0"></script>
+    <script src="js/modules/source-degradation.js?v=2.0"></script>
+    <script src="js/modules/pollution-detection.js?v=2.0"></script>
+    <script src="js/modules/weather-impact.js?v=2.0"></script>
+    <script src="js/modules/community-health.js?v=2.0"></script>
+    <script src="js/modules/usage-stress.js?v=2.0"></script>
+    <script src="js/modules/parameter-forecast.js?v=2.0"></script>
+    <script src="js/modules/anomaly-detection.js?v=2.0"></script>
+    <script src="js/modules/geo-risk.js?v=2.0"></script>
+    <script src="js/modules/ai-insights.js?v=2.0"></script>
+    <script src="js/modules/alert-center.js?v=2.0"></script>
+    <script src="js/modules/historical.js?v=2.0"></script>
+    <script src="js/modules/admin-panel.js?v=2.0"></script>
+    <script src="js/modules/iot-sensor-network.js?v=4.0"></script>
+    <script src="app.js?v=2.0"></script>
+</body>
+</html>

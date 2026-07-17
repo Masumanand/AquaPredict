@@ -1,0 +1,85 @@
+version: "v1"
+
+features:
+  standard:
+    - ph
+    - turbidity
+    - temperature
+    - tds
+    - do
+
+  # Extended features used by pollution model (heavy metals + BOD)
+  pollution_extended:
+    - ph
+    - turbidity
+    - temperature
+    - do
+    - bod
+    - lead
+    - mercury
+    - arsenic
+
+  # How different dataset columns map to standard features
+  mappings:
+    "pH": "ph"
+    "Turbidity_NTU": "turbidity"
+    "Turbidity (NTU)": "turbidity"
+    "Turbidity": "turbidity"
+    "Temperature_C": "temperature"
+    "Temperature (°C)": "temperature"
+    "Temperature (Â°C)": "temperature"
+    "Temp": "temperature"
+    "TDS_ppm": "tds"
+    "Solids": "tds"
+    "Dissolved_Oxygen_mg_L": "do"
+    "DO (mg/L)": "do"
+    "D.O. (mg/l)": "do"
+    "BOD (mg/L)": "bod"
+    "Lead (mg/L)": "lead"
+    "Mercury (mg/L)": "mercury"
+    "Arsenic (mg/L)": "arsenic"
+    "Water_Quality": "water_quality"
+    "Pollution_Level": "pollution_level"
+    "Potability": "potability"
+
+training:
+  test_size: 0.2
+  random_state: 42
+  cv_folds: 5
+
+  rf_params:
+    n_estimators: 150
+    max_depth: 8
+    min_samples_split: 5
+    min_samples_leaf: 2
+
+  iso_forest_params:
+    contamination: 0.05
+    n_estimators: 150
+
+thresholds:
+  anomaly_spike_window: 2       # ticks for sudden spike detection
+  drift_window_size: 10         # ticks for monotonic drift detection
+  spike_delta_zscore: 2.5       # z-score delta to flag as contamination spike
+  drift_monotonic_ratio: 0.8    # fraction of window that must be monotonic
+  severity:
+    low: 0.30
+    medium: 0.60
+    high: 0.85
+
+anomaly_detection:
+  spike_z_threshold: 2.5
+  drift_monotonic_ratio: 0.8
+  short_horizon: 2
+  long_horizon: 10
+
+reasoning_map:
+  ph: "pH deviation strongly correlates with chemical contamination or acid rain runoff."
+  turbidity: "High turbidity indicates suspended solids and is a primary pathogen carrier."
+  temperature: "Temperature anomalies affect dissolved oxygen and accelerate microbial growth."
+  tds: "Elevated TDS signals dissolved salts, metals, or industrial effluent intrusion."
+  do: "Low dissolved oxygen indicates organic pollution and is lethal to aquatic life."
+  bod: "High BOD reflects organic waste load and sewage contamination."
+  lead: "Lead presence indicates industrial or pipe corrosion contamination."
+  mercury: "Mercury is a neurotoxin; any detectable level is a critical health hazard."
+  arsenic: "Arsenic contamination is linked to geological leaching or industrial discharge."
